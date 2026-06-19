@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Surgical Sakura — MCQ Quiz</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --sakura-1:#ffe3ec;
+  --sakura-2:#ffc4d6;
+  --sakura-3:#ff8fab;
+  --ink:#3a3052;
+  --ink-soft:#6c5f8a;
+  --gold:#ffcd6b;
+  --gold-deep:#f5a623;
+  --mint:#9be8c9;
+  --mint-deep:#3fb88a;
+  --coral:#ff8a8a;
+  --coral-deep:#e85d5d;
+  --paper:rgba(255,250,246,0.88);
+  --paper-edge:#fff1f7;
+  --glass:rgba(255,255,255,0.72);
+  --glass-border:rgba(255,255,255,0.4);
+  --shadow:0 10px 28px -10px rgba(80,50,100,0.35);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;width:100%;}
+
+body{
+  font-family:'Noto Sans','Klee One',sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  min-height:100dvh;
+  background:#1a0e28;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* ---------- Anime background — clear & visible ---------- */
+.bg-anime{
+  position:fixed;inset:0;z-index:0;
+  background-color:#d4e8f7;
+  background-image:
+    url('https://z-cdn-media.chatglm.cn/files/ef98f3da-4034-4fdc-a5cc-884c0436b0c4.jpeg?auth_key=1881858701-f03582fb482e4625a25c850c030469c6-0-b66d3efd1c94878fc5b75b4d9c577063');
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+/* Very light overlay — just a soft tint, image stays clear */
+.bg-anime::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(
+    180deg,
+    rgba(255,227,236,0.18) 0%,
+    rgba(191,230,255,0.12) 35%,
+    rgba(255,196,214,0.2) 100%
+  );
+  pointer-events:none;
+}
+
+/* Fallback: if image fails, show a pleasant gradient */
+.bg-fallback{
+  position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(170deg,#e8f4fd 0%,#fce4ec 40%,#f3e5f5 70%,#e8eaf6 100%);
+}
+
+/* ---------- Floating petals ---------- */
+.petal{
+  position:fixed;
+  top:-40px;
+  pointer-events:none;
+  z-index:1;
+  opacity:0.82;
+  will-change:transform;
+}
+.petal svg{display:block;filter:drop-shadow(0 2px 4px rgba(255,140,170,0.35));}
+
+@keyframes fall{
+  to{ transform: translateY(110vh) translateX(var(--drift)) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce){
+  .petal{animation:none !important; display:none;}
+}
+
+.wrap{
+  position:relative;
+  z-index:2;
+  max-width:480px;
+  margin:0 auto;
+  padding:18px 12px 60px;
+  width:100%;
+}
+
+/* ---------- Header ---------- */
+.eyebrow{
+  display:flex;justify-content:center;margin-bottom:8px;
+}
+.eyebrow span{
+  font-family:'Zen Maru Gothic',sans-serif;
+  font-size:10.5px;letter-spacing:0.2em;font-weight:700;
+  color:var(--coral-deep);
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  padding:4px 14px;border-radius:999px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 3px 10px -4px rgba(255,140,170,0.4);
+}
+
+h1.title{
+  font-family:'Zen Maru Gothic',sans-serif;
+  text-align:center;font-weight:900;
+  font-size:clamp(26px,7vw,38px);
+  line-height:1.05;margin:0 0 4px;
+  color:var(--ink);
+  text-shadow:0 2px 8px rgba(255,255,255,0.7), 0 0 20px rgba(255,255,255,0.3);
+}
+h1.title .accent{
+  color:var(--coral-deep);position:relative;
+}
+h1.title .accent::after{
+  content:"";position:absolute;left:-4%;right:-4%;bottom:1px;
+  height:0.28em;background:var(--gold);opacity:0.6;z-index:-1;
+  border-radius:5px;transform:skewX(-6deg);
+}
+
+.subtitle{
+  text-align:center;font-size:12px;color:var(--ink-soft);
+  margin:0 0 10px;font-weight:500;
+  text-shadow:0 1px 4px rgba(255,255,255,0.6);
+}
+
+.creator-tag{
+  display:flex;justify-content:center;margin-bottom:18px;
+}
+.creator-tag span{
+  font-size:11px;font-weight:700;color:#8a6d1a;
+  background:linear-gradient(180deg, rgba(255,246,218,0.92), rgba(255,233,173,0.92));
+  border:1px solid #f3cf6a;
+  padding:5px 14px;border-radius:999px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 12px -6px rgba(245,166,35,0.5);
+}
+
+/* ---------- Glass Card ---------- */
+.card{
+  background:var(--paper);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--glass-border);
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg, var(--coral), var(--gold), var(--mint), var(--sakura-2));
+}
+
+/* ---------- Home screen ---------- */
+.home-card{padding:16px 14px;margin-bottom:14px;}
+.opt-label{
+  font-family:'Zen Maru Gothic',sans-serif;
+  font-weight:700;font-size:11.5px;letter-spacing:0.08em;
+  color:var(--ink-soft);display:flex;align-items:center;gap:6px;margin-bottom:12px;
+}
+.opt-label .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);}
+
+.opt-row{display:flex;gap:8px;flex-wrap:wrap;}
+.toggle-btn{
+  flex:1 1 auto;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:10px 8px;border-radius:12px;
+  border:1.5px solid #e6d9ea;background:rgba(251,247,251,0.8);
+  color:var(--ink);font-weight:600;font-size:12px;cursor:pointer;
+  transition:all .15s ease;
+}
+.toggle-btn:active{transform:scale(0.97);}
+.toggle-btn.active{
+  background:linear-gradient(180deg,rgba(255,243,207,0.95),rgba(255,225,138,0.95));
+  border-color:var(--gold-deep);color:#7a5610;
+}
+
+.mode-card{
+  background:linear-gradient(135deg, rgba(111,159,216,0.9), rgba(76,124,196,0.9));
+  color:white;border-radius:18px;
+  padding:16px 18px;margin-bottom:14px;cursor:pointer;
+  box-shadow:0 12px 24px -10px rgba(60,90,160,0.5);
+  border:1px solid rgba(255,255,255,0.25);
+  transition:transform .12s ease;
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.mode-card:active{transform:scale(0.98);}
+.mode-card::after{
+  content:"🌸";position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:40px;opacity:0.18;
+}
+.mode-card .ic{font-size:20px;margin-bottom:4px;display:block;}
+.mode-card h3{margin:0 0 3px;font-family:'Zen Maru Gothic',sans-serif;font-size:16px;}
+.mode-card p{margin:0;font-size:11.5px;opacity:0.9;}
+
+.grid-cards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.subject-card{
+  background:var(--paper);border-radius:16px;
+  padding:14px 12px 12px;cursor:pointer;
+  border:1px solid rgba(241,228,236,0.8);
+  box-shadow:0 8px 18px -12px rgba(120,80,140,0.3);
+  transition:transform .12s ease;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.subject-card:active{transform:scale(0.97);}
+.subject-card .ic{font-size:24px;display:block;margin-bottom:6px;}
+.subject-card h4{margin:0 0 3px;font-family:'Zen Maru Gothic',sans-serif;font-size:13.5px;color:var(--ink);}
+.subject-card .count{font-size:11px;color:var(--ink-soft);font-weight:600;}
+.subject-card .count::before{content:"● ";color:var(--mint-deep);font-size:8px;}
+
+/* ---------- Quiz screen ---------- */
+.scorebar{
+  display:flex;gap:6px;margin:12px 0 10px;flex-wrap:wrap;
+}
+.pill{
+  padding:5px 12px;border-radius:999px;font-weight:700;font-size:12px;
+  display:flex;align-items:center;gap:4px;border:1.5px solid transparent;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.pill.correct{background:rgba(231,249,239,0.92);color:var(--mint-deep);border-color:#bdecd2;}
+.pill.wrong{background:rgba(255,233,233,0.92);color:var(--coral-deep);border-color:#ffc9c9;}
+.pill.skip{background:rgba(241,238,247,0.92);color:var(--ink-soft);border-color:#ded6ec;}
+
+.progress-track{
+  height:8px;background:rgba(241,228,236,0.6);border-radius:999px;overflow:hidden;
+  border:1px solid rgba(246,227,238,0.5);
+}
+.progress-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg, var(--coral), var(--gold));
+  transition:width .35s ease;
+}
+.progress-label{
+  display:flex;justify-content:flex-end;font-size:11px;font-weight:700;
+  color:var(--ink-soft);margin-top:4px;
+  text-shadow:0 1px 3px rgba(255,255,255,0.5);
+}
+
+.q-card{padding:18px 14px 16px;margin-top:10px;}
+.q-meta{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.q-num{
+  background:var(--ink);color:white;
+  font-family:'Zen Maru Gothic',sans-serif;
+  font-weight:700;font-size:11.5px;
+  padding:4px 10px;border-radius:8px;
+}
+.q-topic{
+  background:rgba(251,233,240,0.92);color:var(--coral-deep);
+  font-weight:700;font-size:11px;
+  padding:4px 10px;border-radius:8px;
+  border:1px solid #f6cfdd;
+}
+.q-text{
+  font-size:15.5px;font-weight:700;line-height:1.4;
+  margin:0 0 14px;color:var(--ink);
+  font-family:'Zen Maru Gothic',sans-serif;
+}
+
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 12px;border-radius:12px;
+  border:1.5px solid rgba(236,225,234,0.75);
+  background:rgba(255,253,251,0.82);
+  cursor:pointer;font-size:13.5px;font-weight:600;
+  color:var(--ink);transition:all .12s ease;text-align:left;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.opt:active{transform:scale(0.98);}
+.opt .letter{
+  width:26px;height:26px;border-radius:7px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(238,240,248,0.9);color:var(--ink-soft);font-weight:800;font-size:12px;
+  margin-top:1px;
+}
+.opt.selected{border-color:var(--gold-deep);background:rgba(255,246,221,0.92);}
+.opt.selected .letter{background:var(--gold);color:#7a5610;}
+.opt.correct-answer{border-color:var(--mint-deep);background:rgba(234,251,242,0.92);}
+.opt.correct-answer .letter{background:var(--mint-deep);color:white;}
+.opt.wrong-answer{border-color:var(--coral-deep);background:rgba(255,238,238,0.92);}
+.opt.wrong-answer .letter{background:var(--coral-deep);color:white;}
+.opt.disabled{cursor:default;}
+
+.feedback{
+  margin-top:12px;padding:10px 12px;border-radius:11px;
+  font-weight:700;font-size:13px;
+  display:flex;align-items:flex-start;gap:6px;
+  line-height:1.35;
+}
+.feedback.good{background:rgba(231,249,239,0.92);color:var(--mint-deep);border:1.5px solid #bdecd2;}
+.feedback.bad{background:rgba(255,233,233,0.92);color:var(--coral-deep);border:1.5px solid #ffc9c9;}
+
+.nav-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.btn{
+  flex:1 1 auto;min-width:0;
+  padding:11px 10px;border-radius:12px;border:none;
+  font-weight:700;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:transform .12s ease;
+  font-family:'Noto Sans',sans-serif;
+}
+.btn:active{transform:scale(0.97);}
+.btn-skip{background:rgba(241,238,247,0.92);color:var(--ink-soft);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+.btn-next{background:linear-gradient(180deg,#6fb4ea,#4c8fd8);color:white;box-shadow:0 8px 14px -8px rgba(76,143,216,0.6);}
+.btn-menu{background:rgba(255,241,214,0.92);color:#8a6d1a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none !important;}
+
+/* ---------- Results screen ---------- */
+.result-card{padding:28px 18px;text-align:center;margin-top:10px;}
+.score-ring{
+  width:130px;height:130px;margin:0 auto 14px;position:relative;
+}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring .pct{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.score-ring .pct b{font-size:28px;font-family:'Zen Maru Gothic',sans-serif;color:var(--ink);}
+.score-ring .pct span{font-size:10px;letter-spacing:0.1em;color:var(--ink-soft);font-weight:700;}
+
+.result-title{font-family:'Zen Maru Gothic',sans-serif;font-size:19px;font-weight:700;margin:4px 0 2px;}
+.result-sub{color:var(--ink-soft);font-size:12.5px;margin-bottom:16px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+.stat-box{background:rgba(250,246,251,0.85);border-radius:12px;padding:10px 6px;border:1px solid rgba(241,228,236,0.8);}
+.stat-box b{display:block;font-size:22px;font-family:'Zen Maru Gothic',sans-serif;}
+.stat-box span{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:0.04em;}
+.stat-box.c b{color:var(--mint-deep);}
+.stat-box.w b{color:var(--coral-deep);}
+.stat-box.s b{color:var(--ink-soft);}
+.stat-box.t b{color:var(--ink);}
+
+.encourage{
+  background:rgba(238,242,251,0.88);border-radius:12px;padding:11px 14px;margin-bottom:16px;
+  font-size:13px;font-weight:600;color:#4a5a8a;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.encourage .kh{display:block;margin-top:3px;color:#7a8fc9;font-weight:600;font-size:12.5px;}
+
+.result-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.result-btns .btn{flex:1 1 0;min-width:120px;}
+
+/* ---------- Loading indicator for bg image ---------- */
+.bg-loading{
+  position:fixed;inset:0;z-index:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(170deg,#e8f4fd 0%,#fce4ec 40%,#f3e5f5 70%,#e8eaf6 100%);
+  transition:opacity 0.6s ease;
+}
+.bg-loading.hidden{opacity:0;pointer-events:none;}
+.bg-loading span{
+  font-family:'Zen Maru Gothic',sans-serif;
+  font-size:14px;color:var(--ink-soft);font-weight:600;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-loading" id="bgLoading"><span>Loading...</span></div>
+<div class="bg-fallback"></div>
+<div class="bg-anime" id="bgAnime"></div>
+<div id="petals"></div>
+
+<div class="wrap">
+  <div class="eyebrow"><span>✦ SAKURA QCM ✦</span></div>
+  <h1 class="title">Surgical <span class="accent">Sakura</span></h1>
+  <p class="subtitle">Vascular & Skin · Infection · Urology — 115 Questions</p>
+  <div class="creator-tag"><span>⭐ Created by Ay Visal ⭐</span></div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+/* ---------- Preload background image ---------- */
+(function(){
+  const img = new Image();
+  const bgEl = document.getElementById('bgAnime');
+  const loadEl = document.getElementById('bgLoading');
+  const imgUrl = 'https://z-cdn-media.chatglm.cn/files/ef98f3da-4034-4fdc-a5cc-884c0436b0c4.jpeg?auth_key=1881858701-f03582fb482e4625a25c850c030469c6-0-b66d3efd1c94878fc5b75b4d9c577063';
+
+  img.onload = function(){
+    /* Image loaded successfully — show it */
+    bgEl.style.backgroundImage = 'url(\'' + imgUrl + '\')';
+    loadEl.classList.add('hidden');
+    setTimeout(function(){ loadEl.style.display = 'none'; }, 700);
+  };
+  img.onerror = function(){
+    /* Image failed — hide loading, fallback gradient stays visible */
+    bgEl.style.display = 'none';
+    loadEl.classList.add('hidden');
+    setTimeout(function(){ loadEl.style.display = 'none'; }, 700);
+  };
+  img.src = imgUrl;
+})();
+
+const ALL_Q = [{"q": "What is the varicose vein?", "opts": ["Dilatation of arteries", "Dilatation and elongated of vein", "Dilatation, Elongation and Tortuousity", "All above are incorrect"], "ans": 2, "topic": "Varicose Vein"}, {"q": "All are the characteristic region of varicose vein:", "opts": ["Lower limb: calf", "Upper limb", "Head", "Abdominal region"], "ans": 0, "topic": "Varicose Vein"}, {"q": "All are the cause of varicose vein, except:", "opts": ["Long hour of standing", "Obesity", "Pregnancy, family history", "Cancer"], "ans": 3, "topic": "Varicose Vein"}, {"q": "The commonest vein which become varicose vein is:", "opts": ["Short saphenous vein (SSV)", "Long saphenous vein (LSV)", "Perforating vein", "All of vein"], "ans": 1, "topic": "Varicose Vein"}, {"q": "The inspection sign of varicose vein are:", "opts": ["Large visible vein", "Pigmentation", "Ulceration", "All above"], "ans": 3, "topic": "Varicose Vein"}, {"q": "Burn classification:", "opts": ["1st degree, 2nd degree and 3rd degree burn", "1st and 2nd degree burn", "1st degree, 2nd degree, 3rd degree, 4th degree and 5th degree burn", "All above are correct"], "ans": 0, "topic": "Burn & Scar"}, {"q": "All are the sign and symptom of 1st degree burn, except:", "opts": ["Redness", "Dry skin", "Blister", "Peeling skin"], "ans": 2, "topic": "Burn & Scar"}, {"q": "Jackson's theory in burn described:", "opts": ["Zone of coagulation", "Zone of stasis", "Zone of hyperemia", "All above"], "ans": 3, "topic": "Burn & Scar"}, {"q": "The symptoms of 2nd degree burn:", "opts": ["Dry, no blister and very painful", "Dry, blister and very painful", "Dry, blister and painless", "Moist, blister and very painful"], "ans": 3, "topic": "Burn & Scar"}, {"q": "The sensation of the 3rd degree burn is:", "opts": ["Insensate (no pain)", "Painful", "Very painful", "Incorrect"], "ans": 0, "topic": "Burn & Scar"}, {"q": "Body surface area estimation according to Rule of Nine:", "opts": ["Genital area: 9%", "Right upper extremity: 18%", "Right lower extremity: 9%", "Genital area: 1%"], "ans": 3, "topic": "Burn & Scar"}, {"q": "Hypertrophic scar is the complication of, except:", "opts": ["1st degree burn", "2nd degree burn", "3rd degree burn", "2nd and 3rd degree burn"], "ans": 0, "topic": "Burn & Scar"}, {"q": "The 3rd degree burn can be healed by itself:", "opts": ["Correct", "Not sure", "Wrong", "All above are correct"], "ans": 2, "topic": "Burn & Scar"}, {"q": "What is a first degree burn affect?", "opts": ["Epidermis", "Dermis", "Epidermis and dermis", "Full of thickness skin"], "ans": 0, "topic": "Burn & Scar"}, {"q": "What is a second degree burn affect?", "opts": ["Epidermis", "Epidermis and part of dermis layer", "Full of thickness skin", "All above"], "ans": 1, "topic": "Burn & Scar"}, {"q": "What is third degree burn affect?", "opts": ["Epidermis", "Dermis", "Full of thickness skin", "Incorrect"], "ans": 2, "topic": "Burn & Scar"}, {"q": "Mild sunburn damage in which degree of burn?", "opts": ["Second degree burn", "First degree burn", "Third degree burn", "All incorrect"], "ans": 1, "topic": "Burn & Scar"}, {"q": "Arteritis is:", "opts": ["Inflammation of the walls of arteries", "Inflammation of the walls of venous", "Inflammation of the walls of arteries and vein", "All above are correct"], "ans": 0, "topic": "Arteritis"}, {"q": "The mains diseases of large and medium vessel of arteritis are:", "opts": ["Phlebitis or venitis", "Giant cell arteritis and lymphatic", "Giant cell arteritis and Takayasu arteritis", "Giant cell arteritis, Takayasu arteritis and phlebitis"], "ans": 2, "topic": "Arteritis"}, {"q": "All are the sign and symptom of Giant cell arteritis, except:", "opts": ["Jaw claudication", "Headache, scalp tenderness", "Loss of vision", "Limping"], "ans": 3, "topic": "Arteritis"}, {"q": "Complication of arteritis can be fatal is:", "opts": ["Thrombosis", "Phlebitis", "Thrombophlebitis", "Vasculitis"], "ans": 0, "topic": "Arteritis"}, {"q": "Symptoms of arteritis is, except:", "opts": ["Inflammation", "Chronic ulceration", "Limping", "No fever"], "ans": 3, "topic": "Arteritis"}, {"q": "Complication of giant cell arteritis is:", "opts": ["Neck necrosis", "Blindness", "Blindness and scalp necrosis", "Leg necrosis"], "ans": 2, "topic": "Arteritis"}, {"q": "Takayasu's arteritis affect of:", "opts": ["Small arteries", "Medium and large arteries", "Long arteries in body", "Incorrect"], "ans": 1, "topic": "Arteritis"}, {"q": "What is the germ provoking tetanus?", "opts": ["Clostridium Botulinum", "Clostridium Perfringen", "Clostridium Tetani", "All above are incorrect"], "ans": 2, "topic": "Tetanus"}, {"q": "All are the characteristic of germ that causes tetanus, except:", "opts": ["Anaerobic bacilli", "Gram positive", "Spore-forming", "Aerobic bacilli"], "ans": 3, "topic": "Tetanus"}, {"q": "All are the characteristic of Tetanus, except:", "opts": ["Infectious and contagious disease", "Infectious but non contagious from person to person", "Caused by germ of Gram positive bacilli", "Have vaccine-prevention"], "ans": 0, "topic": "Tetanus"}, {"q": "This is the illustration picture of a patient having (opisthotonus posture):", "opts": ["Epilepsy", "Tetanus", "Hypocalcemia (Low level of blood calcium)", "Novel Corona virus (Wuhan corona virus)"], "ans": 1, "topic": "Tetanus"}, {"q": "All are symptom tetanus, except:", "opts": ["Relaxation all muscle", "Muscle spasm", "Stiffness of jaw", "Contraction of facial muscle"], "ans": 0, "topic": "Tetanus"}, {"q": "Tetanus is an illness characterized by:", "opts": ["Hypertonia", "Painful muscular contractions", "General muscle spasm", "All above"], "ans": 3, "topic": "Tetanus"}, {"q": "Deep venous thrombosis (DVT) is:", "opts": ["Blood clot (thrombus) formation in one or more deep vein in the body", "Blood clot (thrombus) formation in one or more superficial vein in the body", "Blood clot (thrombus) formation in one or more artery in the body", "Blood clot (thrombus) formation in deep and superficial vein in the body"], "ans": 0, "topic": "DVT"}, {"q": "Which group of deep venous most affected by DVT (deep venous thrombosis):", "opts": ["Lower extremity (Leg)", "Upper extremity", "Vein in the brain", "Vein in the neck"], "ans": 0, "topic": "DVT"}, {"q": "All are the mains categories factors of Vichow's triad, except:", "opts": ["Venous stasis", "Endothelial injury", "Hypercoagulation (coagulopathy)", "Artery stasis"], "ans": 3, "topic": "DVT"}, {"q": "The most frequent complication of deep venous thrombosis is:", "opts": ["Stroke", "Heart attack", "PE (pulmonary embolism)", "Kidney disease"], "ans": 2, "topic": "DVT"}, {"q": "All are symptoms of deep venous thrombosis, except:", "opts": ["Tenderness", "Warmth", "Swelling", "No swelling"], "ans": 3, "topic": "DVT"}, {"q": "Sign of pulmonary embolism:", "opts": ["Breathlessness", "Chest pain", "Blooding coughing", "All above"], "ans": 3, "topic": "DVT"}, {"q": "Blood test for study in deep venous thrombosis and pulmonary embolism:", "opts": ["D-dimer and INR", "Glycemia", "Cholesterolemia", "Hemogram"], "ans": 0, "topic": "DVT"}, {"q": "The x-ray of vein for study deep venous thrombosis:", "opts": ["Ultrasound of neck", "Venography and MRI", "Arteriography", "Cerebral CT-scan"], "ans": 1, "topic": "DVT"}, {"q": "Stroke is the complication of blood clot in:", "opts": ["Abdominal", "Leg", "Brain", "Neck"], "ans": 2, "topic": "DVT"}, {"q": "Homan's sign:", "opts": ["Pain in posterior calf or knee with force of dorsiflexion of the foot while the knee is fully extended.", "Pain in posterior thigh or knee with force of dorsiflexion of the foot while the knee is fully extended.", "Pain in anterior thigh or knee with force of dorsiflexion of the foot while the knee is fully extended.", "All are incorrect"], "ans": 0, "topic": "DVT"}, {"q": "What is the clinical definition of dysuria?", "opts": ["The involuntary leakage of urine", "A symptom of pain, burning, stinging, or itching of the urethra or urethral meatus with urination", "An overproduction of urine exceeding 3 liters per day", "Complete cessation of urine production"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "What physiological mechanism directly triggers the pain felt in dysuria?", "opts": ["Sudden drops in systemic blood pressure", "Bladder muscle contraction and urethral peristalsis forcing urine against an inflamed mucosal lining", "Rapid filtration of proteins through the glomerulus", "Over-dilation of the renal pelvis"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "Dysuria can be broadly divided into which two categories of etiologies?", "opts": ["Acute and Chronic", "Infectious and Non-infectious", "Obstructive and Irritative", "Congenital and Malignant"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "Which of the following is categorized as an 'Infectious' cause of dysuria?", "opts": ["Benign Prostatic Hyperplasia (BPH)", "Urinary Tract Infection (such as Cystitis or Pyelonephritis)", "Foreign body in the bladder", "Atrophic vaginitis"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "Why are Urinary Tract Infections (UTIs), a primary cause of dysuria, more common in females than males?", "opts": ["Females have higher intra-abdominal pressure", "Females have a shorter and straighter urethra", "Males produce more urine daily", "Males have more pain receptors in the bladder"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "Pain or discomfort during sexual intercourse, soreness or itching in the vagina, intense urges to urinate and pains in the lower front portion of the abdomen (near the bladder) are the symptoms of:", "opts": ["Hematuria", "Dysuria", "Hydronephrosis", "Vesico Urethral Reflux"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "What is the upper UTI of Dysuria?", "opts": ["Pyelonephritis", "Cystitis", "Urethritis", "Vaginitis"], "ans": 0, "topic": "Dysuria & UTI"}, {"q": "What are non-infectious etiology of Dysuria?", "opts": ["Urethritis", "Kidney infection", "Trauma", "Skin condition"], "ans": 2, "topic": "Dysuria & UTI"}, {"q": "Which age demographic of men shows an increased prevalence of dysuria, often linked to BPH?", "opts": ["Men over 50 years old", "Men under 20 years old", "Men between 20 and 35 years old", "Demographic trends are uniform across all ages"], "ans": 0, "topic": "Dysuria & UTI"}, {"q": "When a foreign body or stone causes dysuria, the pain is primarily a result of:", "opts": ["Direct mechanical irritation and inflammation of the mucosal lining", "Systemic immune suppression", "Bacterial colonization of the kidneys", "Allergic reaction to the stone materials"], "ans": 0, "topic": "Dysuria & UTI"}, {"q": "Which diagnostic test is universally listed as the initial step to evaluate a patient with dysuria?", "opts": ["Contrast-enhanced CT scan", "Urinalysis and Urine Culture", "Retrograde Cystogram", "Renal Biopsy"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "In a patient with dysuria, what does the presence of 'Leukocyte Esterase' and 'Nitrites' on a urine dipstick strongly suggest?", "opts": ["A non-infectious mechanical obstruction", "A bacterial Urinary Tract Infection", "Early-stage renal failure", "Estrogen deficiency"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "What is the primary focus of treating dysuria?", "opts": ["Always performing immediate surgery", "Treating the underlying cause (e.g., antibiotics for infections, removing irritants)", "Restricting fluid intake to minimize urination frequency", "Prescribing lifelong hormone replacement therapy"], "ans": 1, "topic": "Dysuria & UTI"}, {"q": "Systemic infections originating from a UTI (Urosepsis) generally carry a prognosis compared to systemic infections of other organ systems:", "opts": ["Much worse", "Uniformly fatal", "Better", "Identical"], "ans": 2, "topic": "Dysuria & UTI"}, {"q": "What is the clinical definition of Hydronephrosis?", "opts": ["The bacterial infection of the kidney parenchyma", "The aseptic dilatation of the renal pelvis or calyces accompanied by destruction of kidney parenchyma", "The presence of stones in the distal ureter", "Malignant tumor growth in the urinary bladder"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Hydronephrosis can be broadly classified anatomically into which two groups?", "opts": ["Infectious and Non-infectious", "Unilateral and Bilateral", "Acute and Chronic", "Pre-renal and Post-renal"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "If an obstruction is located at the Pelviureteric Junction (PUJ), the resulting hydronephrosis will typically be:", "opts": ["Bilateral", "Unilateral", "Absent", "Located only in the bladder"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Which of the following is categorized as an 'Intramural' cause of unilateral hydronephrosis?", "opts": ["A stone in the renal pelvis", "Congenital PUJ obstruction or a ureterocele", "A sloughed papilla from papillary necrosis", "External pressure from aberrant blood vessels"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Which of the following is categorized as an 'Intraluminal' cause of unilateral hydronephrosis?", "opts": ["Neoplasm of the ureter", "A stone in the renal pelvis or a sloughed papilla", "Stricture of the ureter following pelvic surgery", "Retroperitoneal fibrosis"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Bilateral hydronephrosis is fundamentally caused by an obstruction located at or below which level?", "opts": ["The single kidney hilum", "The upper third of one ureter", "The bladder neck or urethra", "The major calyx"], "ans": 2, "topic": "Hydronephrosis"}, {"q": "Which of the following is an 'acquired' cause of bilateral hydronephrosis?", "opts": ["Posterior urethral valves (PUV)", "Congenital urethral stricture", "Benign Prostatic Hyperplasia (BPH) or carcinoma of the cervix", "Phimosis present at birth"], "ans": 2, "topic": "Hydronephrosis"}, {"q": "What type of hydronephrosis layout accounts for approximately 20% of cases as listed under the classification slide?", "opts": ["Extrarenal pelvic hydronephrosis", "Intrarenal pelvic hydronephrosis", "Bilateral total hydronephrosis", "Idiopathic lower pole hydronephrosis"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What is a common clinical symptom of acute hydronephrosis?", "opts": ["Painless visible jaundice", "Severe flank or back pain (renal colic)", "Gradual, symptomless weight gain", "Increased hearing sensitivity"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "In long-standing, slowly progressive chronic hydronephrosis, the condition can often be:", "opts": ["Asymptomatic or present as a dull, dragging ache", "Highly contagious", "Accompanied by an immediate high fever", "Characterized by a sudden loss of vision"], "ans": 0, "topic": "Hydronephrosis"}, {"q": "Which diagnostic test is crucial to assess kidney function indicators like creatinine and Blood Urea Nitrogen (BUN)?", "opts": ["Urine Culture", "Blood Test", "Plain KUB X-ray", "Transrectal Ultrasound"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "A complete blood count (CBC) is performed during hydronephrosis evaluation primarily to determine:", "opts": ["The patient's blood type", "Whether a systemic or localized infection is present", "The presence of stone crystals", "The precise grade of a structural block"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Which initial imaging modality is widely used to visualize the dilatation of the renal pelvis and calyces at the bedside?", "opts": ["MRI", "Ultrasound", "CT Tractography", "Barium Enema"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What does 'IVU' stand for in the context of urological imaging diagnostic procedures?", "opts": ["Intravenous Urography", "Intrarenal Vascular Ultrasound", "Internal Voiding Unit", "Interstitial Volume Update"], "ans": 0, "topic": "Hydronephrosis"}, {"q": "Which of the following imaging modalities provides the highest cross-sectional detail to find the exact anatomical cause of a block?", "opts": ["Plain Abdominal X-ray", "CT Scan", "Chest Ultrasound", "Single-film IVP"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What is the primary focus of medical or surgical treatment for hydronephrosis?", "opts": ["To permanently remove both kidneys", "To relieve the obstruction and drain the backed-up urine to preserve function", "Restricting all fluid intake to prevent kidney expansion", "Administering chronic heavy sedation"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "Which surgical intervention uses externally generated shock waves to clear an intraluminal stone cause?", "opts": ["PCNL", "Shock wave lithotripsy (ESWL)", "Open pyelolithotomy", "Rigid Ureteroscopy"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What serious long-term complication can occur if hydronephrosis is left completely untreated?", "opts": ["Enhanced lung compliance", "Permanent kidney damage or end-stage kidney failure", "Sudden bone density increase", "Chronic hair loss"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "If both kidneys are severely damaged by bilateral hydronephrosis to the point of failure, the required long-term life-sustaining therapy is:", "opts": ["Antibiotics only", "Dialysis or a kidney transplant", "Strict bed rest for life", "No specific medical intervention"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "A urine sample is analyzed to verify the presence of:", "opts": ["Hormones and vitamins", "Blood, stone crystals, or bacteria/infection", "High levels of insulin", "Heavy metals"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What are the signs and symptoms of Hydronephrosis?", "opts": ["Burning with urination", "Hematuria", "A weak urine stream", "Bladder pain"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What is the diagnosis of physical examination of Hydronephrosis?", "opts": ["Urine Test", "Anamne history", "Blood test", "Imaging procedure"], "ans": 3, "topic": "Hydronephrosis"}, {"q": "If a child is with UTI, what signs and symptoms may he has?", "opts": ["Pyrexia", "Malodorous urine", "Hematuria", "Chills"], "ans": 0, "topic": "Hydronephrosis"}, {"q": "What are the common causes of Hematuria in the ages of 60 years?", "opts": ["BPH", "Bladder tumor", "Congenital UT anomalies with obstruction", "Acute UTI"], "ans": 1, "topic": "Hydronephrosis"}, {"q": "What are the diagnoses of Hematuria history?", "opts": ["Age, sex and smoking", "Pain, fever, dysuria, frequency", "Occupational exposure to carcinogens", "All of above"], "ans": 3, "topic": "Hydronephrosis"}, {"q": "What is the lower UTI of Dysuria?", "opts": ["Cystitis", "Urethritis", "Vaginitis", "All of above"], "ans": 3, "topic": "Hydronephrosis"}, {"q": "What are the congenital causes of bilateral Hydronephrosis?", "opts": ["Congenital of stricture of external urethral meatus", "Carcinoma cervix", "Carcinoma bladder neck scarring", "Congenital posterior urethral valve."], "ans": 3, "topic": "Hydronephrosis"}, {"q": "What is the clinical definition of hematuria?", "opts": ["The presence of glucose in the urine", "The presence of blood in the urine", "An infection of the renal pelvis", "A decrease in urine production"], "ans": 1, "topic": "Hematuria"}, {"q": "Which type of hematuria is visible to the naked eyes, changing the urine to a red or tea color?", "opts": ["Microscopic hematuria", "Macroscopic (Gross) hematuria", "Asymptomatic isolated hematuria", "Terminal microscopic hematuria"], "ans": 1, "topic": "Hematuria"}, {"q": "Which type of hematuria is not visible to the naked eyes?", "opts": ["Microscopic hematuria", "Macroscopic (Gross) hematuria", "Asymptomatic isolated hematuria", "Terminal microscopic hematuria"], "ans": 0, "topic": "Hematuria"}, {"q": "'Microscopic' hematuria can be sub-divided into which categories?", "opts": ["Acute and Chronic", "Symptomatic and Asymptomatic (with proteinuria or isolated)", "Infectious and Malignant", "Traumatic and Post-operative"], "ans": 1, "topic": "Hematuria"}, {"q": "What diagnostic assessment involves collecting urine at different stages of a single void to help localize the source of bleeding?", "opts": ["Three-glass test", "Dipstick test only", "24-hour urine collection", "Clean-catch midstream test"], "ans": 0, "topic": "Hematuria"}, {"q": "What type of hematuria is characterized by the presence of blood only at the start of urination?", "opts": ["Initial", "Terminal", "Total", "Microscopic"], "ans": 0, "topic": "Hematuria"}, {"q": "What type of hematuria is characterized by the presence of blood only at the end of urination?", "opts": ["Initial", "Terminal", "Total", "Microscopic"], "ans": 1, "topic": "Hematuria"}, {"q": "What type of hematuria is characterized by the presence of blood throughout of entire duration of urination?", "opts": ["Initial", "Terminal", "Total", "Microscopic"], "ans": 2, "topic": "Hematuria"}, {"q": "If blood is found predominantly in the 'Initial' glass during a three-glass test, the source of bleeding is most likely in the:", "opts": ["Upper tract (Kidneys)", "Bladder dome", "Urethra", "Ureters"], "ans": 2, "topic": "Hematuria"}, {"q": "If blood appears primarily in the 'Terminal' glass of a three-glass test, the source is likely near the:", "opts": ["Kidneys", "Bladder neck or prostate", "Upper ureter", "Renal pyramid"], "ans": 1, "topic": "Hematuria"}, {"q": "'Total' hematuria (blood mixed evenly throughout all three glasses) generally indicates a pathology in the:", "opts": ["Anterior urethra only", "Urethral meatus", "Kidneys, ureters, or bladder", "Contralateral adrenal gland"], "ans": 2, "topic": "Hematuria"}, {"q": "Causes of hematuria are broadly categorized into which two clinical groups?", "opts": ["Anatomical and Structural", "Medical and Urological", "Congenital and Genetic", "Intermittent and Continuous"], "ans": 1, "topic": "Hematuria"}, {"q": "Which of the following is listed as a 'Urological' cause of hematuria?", "opts": ["Glomerulonephritis", "Cancer of the bladder, kidney, or prostate", "IgA Nephropathy", "Diabetic nephropathy"], "ans": 1, "topic": "Hematuria"}, {"q": "Which parasitic infection is explicitly noted as a potential cause of urological hematuria?", "opts": ["Malaria", "Schistosomiasis", "Giardiasis", "Ascariasis"], "ans": 1, "topic": "Hematuria"}, {"q": "Which of the following is a recognized risk factor for significant urological disease in patients presenting with microscopic hematuria?", "opts": ["Age under 20 years", "History of smoking", "High dietary calcium intake", "Low-protein diet"], "ans": 1, "topic": "Hematuria"}, {"q": "What common non-malignant prostate condition can cause urological hematuria in older men?", "opts": ["Prostatic atrophy", "Benign Prostatic Hyperplasia (BPH)", "Congenital prostatic cyst", "Acute orchitis"], "ans": 1, "topic": "Hematuria"}, {"q": "Which initial, non-invasive imaging modality is used to screen for urinary tract neoplasms, stone disease, or obstructions?", "opts": ["Chest X-ray", "Abdominal/Pelvic Ultrasonography", "Brain (MRI)", "Bone scan"], "ans": 1, "topic": "Hematuria"}, {"q": "If hematuria is caused by a standard bacterial Urinary Tract Infection (UTI), what is the primary treatment?", "opts": ["Surgical resection of the bladder", "Antibiotics", "Radiation therapy", "Absolute restriction of oral fluids"], "ans": 1, "topic": "Hematuria"}, {"q": "Management of hematuria should fundamentally be directed by:", "opts": ["The patient's age alone", "The underlying cause (e.g., stone, cancer, trauma, infection)", "The choice of pain medication", "The type of catheter used"], "ans": 1, "topic": "Hematuria"}, {"q": "What are the common causes of Hematuria in the ages of 20-40 years?", "opts": ["Acute glomerulonephritis", "Bladder cancer", "Congenital UT anomalies with obstruction", "Acute UTI and Stones"], "ans": 3, "topic": "Hematuria"}, {"q": "What are signs and symptoms of Hematuria in adults?", "opts": ["Burning", "Feed poorly", "Dysuria", "Be grumpy"], "ans": 2, "topic": "Hematuria"}, {"q": "What is the clinical definition of Vesicoureteral Reflux (VUR)?", "opts": ["The formation of stones within the bladder cavity", "The abnormal retrograde flow of urine from the bladder up into the ureters and kidneys", "An acute bacterial infection confined strictly to the urethra", "Structural narrowing of the urethral lumen due to scarring"], "ans": 1, "topic": "VUR"}, {"q": "What is the fundamental cause of 'Primary' VUR?", "opts": ["High pressure inside the bladder from a urethral obstruction", "A congenital developmental defect of the ureterovesical junction (UVJ) valve mechanism", "Structural compression caused by a pelvic tumor", "A severe traumatic injury to the lower abdomen"], "ans": 1, "topic": "VUR"}, {"q": "What can cause 'Secondary' VUR to develop?", "opts": ["A short course of oral antibiotics", "Abnormally high intravesical pressure from a functional or structural obstruction, such as neurogenic bladder or PUV", "Drinking insufficient amounts of water during infancy", "A simple primary fracture of the pelvic bone"], "ans": 1, "topic": "VUR"}, {"q": "By what ages can VUR spontaneously disappear due to growth and development?", "opts": ["By 6 months for both males and females", "Around 2 years for males and 4 years for females", "Only after puberty reaches full completion at age 18", "It never disappears spontaneously and always requires surgery"], "ans": 1, "topic": "VUR"}, {"q": "What is the most common clinical manifestation or presentation that leads to the evaluation of VUR in children?", "opts": ["Jaundice and liver failure", "Recurrent Urinary Tract Infections (UTIs) or Pyelonephritis", "Sudden onset of a severe skin rash", "Chronic bone pain in the lower limbs"], "ans": 1, "topic": "VUR"}, {"q": "Which diagnostic imaging modality is standard for formally evaluating, grading, and identifying the presence of VUR?", "opts": ["Plain Abdominal X-ray (KUB)", "Voiding Cystourethrography (VCUG)", "MRI of the brain", "Chest Ultrasonography"], "ans": 1, "topic": "VUR"}, {"q": "In the International Grading System for VUR, how many distinct grades of reflux are defined?", "opts": ["3 grades", "5 grades", "7 grades", "10 grades"], "ans": 1, "topic": "VUR"}, {"q": "Which grade of VUR involves reflux into the ureter only, without any dilation of the upper urinary tract?", "opts": ["Grade I", "Grade II", "Grade III", "Grade IV"], "ans": 0, "topic": "VUR"}, {"q": "Grade II VUR is characterized by retrograde flow into the:", "opts": ["Ureter only, failing to reach the renal pelvis", "Ureter, pelvis, and calyces without dilation or changes in the fornices", "Bladder walls exclusively", "Urethra during the storage phase"], "ans": 1, "topic": "VUR"}, {"q": "What structural changes distinguish Grade III VUR from lower grades?", "opts": ["The complete absence of urine flow", "Mild to moderate dilation of the ureter and renal pelvis, with minimal or no blunting of the calyces", "Massive tortuosity and severe dilation of the entire system", "Complete destruction and loss of the contralateral kidney"], "ans": 1, "topic": "VUR"}, {"q": "Which grade of VUR features moderate dilation and/or tortuosity of the ureter with complete obliteration of the sharp angle of the fornices?", "opts": ["Grade I", "Grade III", "Grade IV", "Grade II"], "ans": 1, "topic": "VUR"}, {"q": "Grade V VUR, the most severe classification, is characterized by:", "opts": ["Reflux that only reaches the lower third of the ureter", "Gross dilation and tortuosity of the ureter, severe dilation of the renal pelvis and calyces, and loss of papillary impressions", "The spontaneous healing of the valve mechanism", "Infection limited entirely to the urethral meatus"], "ans": 1, "topic": "VUR"}, {"q": "What is the primary initial approach for managing low-grade, asymptomatic Primary VUR in infants?", "opts": ["Immediate total nephrectomy", "Watchful waiting, close follow-up, and sometimes prophylactic antibiotics to prevent UTIs as the child grows", "Emergency open abdominal surgery within 24 hours", "Strict permanent restriction of all fluid intake"], "ans": 1, "topic": "VUR"}];
+
+const topicOrder = [];
+const topicIcon = {
+  'Varicose Vein':'🩸','Burn & Scar':'🔥','Arteritis':'❤️‍🩹','Tetanus':'💉','DVT':'🫀',
+  'Dysuria & UTI':'💧','Hydronephrosis':'🫘','Hematuria':'🩹','VUR':'🚰'
+};
+ALL_Q.forEach(q=>{ if(!topicOrder.includes(q.topic)) topicOrder.push(q.topic); });
+
+const modules = topicOrder.map(t=>({
+  name:t,
+  icon:topicIcon[t]||'📋',
+  count:ALL_Q.filter(q=>q.topic===t).length
+}));
+
+let state = {
+  screen:'home',
+  randomizeQ:false,
+  randomizeA:false,
+  pool:[],
+  idx:0,
+  correct:0,
+  wrong:0,
+  skipped:0,
+  selected:null,
+  answered:false,
+  moduleName:'All Subjects'
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function prepQuestion(q){
+  let opts = q.opts.map((text,i)=>({text, isCorrect:i===q.ans}));
+  if(state.randomizeA) opts = shuffle(opts);
+  return {q:q.q, topic:q.topic, opts};
+}
+
+function startQuiz(moduleName){
+  let base;
+  if(moduleName==='All Subjects'){
+    base = ALL_Q.slice();
+  } else {
+    base = ALL_Q.filter(q=>q.topic===moduleName);
+  }
+  if(state.randomizeQ) base = shuffle(base);
+  state.pool = base.map(prepQuestion);
+  state.idx = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.skipped = 0;
+  state.selected = null;
+  state.answered = false;
+  state.moduleName = moduleName;
+  state.screen = 'quiz';
+  render();
+}
+
+function selectOption(i){
+  if(state.answered) return;
+  state.selected = i;
+  state.answered = true;
+  const opt = state.pool[state.idx].opts[i];
+  if(opt.isCorrect) state.correct++; else state.wrong++;
+  render();
+}
+
+function nextQuestion(){
+  if(state.idx < state.pool.length-1){
+    state.idx++;
+    state.selected = null;
+    state.answered = false;
+    render();
+  } else {
+    state.screen = 'results';
+    render();
+  }
+}
+
+function skipQuestion(){
+  if(!state.answered){
+    state.skipped++;
+  }
+  nextQuestion();
+}
+
+function goMenu(){
+  state.screen = 'home';
+  render();
+}
+
+function retrySame(){
+  startQuiz(state.moduleName);
+}
+
+function letterFor(i){ return String.fromCharCode(65+i); }
+
+function renderPetals(){
+  const wrap = document.getElementById('petals');
+  wrap.innerHTML = '';
+  const colors = ['#ffc4d6','#ffb3c6','#ffd9e6','#ffe3ec','#fff0f5'];
+  for(let i=0;i<12;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    const left = Math.random()*100;
+    const size = 8+Math.random()*8;
+    const dur = 10+Math.random()*8;
+    const delay = Math.random()*12;
+    const drift = (Math.random()*100-50)+'px';
+    const spin = (Math.random()*360)+'deg';
+    p.style.left = left+'vw';
+    p.style.setProperty('--drift', drift);
+    p.style.setProperty('--spin', spin);
+    p.style.animation = `fall ${dur}s linear ${delay}s infinite`;
+    const c = colors[i%colors.length];
+    p.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20"><path d="M10 0 C14 4 20 6 16 12 C20 14 16 20 10 16 C4 20 0 14 4 12 C0 6 6 4 10 0Z" fill="${c}"/></svg>`;
+    wrap.appendChild(p);
+  }
+}
+
+function renderHome(){
+  const app = document.getElementById('app');
+  let html = `
+  <div class="card home-card">
+    <div class="opt-label"><span class="dot"></span>OPTIONS</div>
+    <div class="opt-row">
+      <button class="toggle-btn ${state.randomizeQ?'active':''}" onclick="toggleOpt('randomizeQ')">🔀 Random Q</button>
+      <button class="toggle-btn ${state.randomizeA?'active':''}" onclick="toggleOpt('randomizeA')">🔀 Random A</button>
+    </div>
+  </div>
+
+  <div class="mode-card" onclick="startQuiz('All Subjects')">
+    <span class="ic">🌐</span>
+    <h3>ALL SUBJECTS</h3>
+    <p>● 115 questions · Full exam</p>
+  </div>
+
+  <div class="grid-cards">
+  `;
+  modules.forEach(m=>{
+    html += `
+    <div class="subject-card" onclick="startQuiz('${m.name.replace(/'/g,"\\'")}')">
+      <span class="ic">${m.icon}</span>
+      <h4>${m.name}</h4>
+      <div class="count">${m.count} Q</div>
+    </div>`;
+  });
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+function toggleOpt(key){
+  state[key] = !state[key];
+  render();
+}
+
+function renderQuiz(){
+  const app = document.getElementById('app');
+  const total = state.pool.length;
+  const q = state.pool[state.idx];
+  const pct = ((state.idx)/total*100).toFixed(0);
+
+  let optsHtml = '';
+  q.opts.forEach((o,i)=>{
+    let cls = 'opt';
+    if(state.answered){
+      cls += ' disabled';
+      if(o.isCorrect) cls += ' correct-answer';
+      else if(i===state.selected) cls += ' wrong-answer';
+    } else if(i===state.selected){
+      cls += ' selected';
+    }
+    optsHtml += `
+    <div class="${cls}" onclick="selectOption(${i})">
+      <span class="letter">${letterFor(i)}</span>
+      <span>${o.text}</span>
+    </div>`;
+  });
+
+  let feedback = '';
+  if(state.answered){
+    const opt = q.opts[state.selected];
+    if(opt.isCorrect){
+      feedback = `<div class="feedback good">✓ Correct!</div>`;
+    } else {
+      const correctOpt = q.opts.find(o=>o.isCorrect);
+      feedback = `<div class="feedback bad">✗ Wrong — ${correctOpt.text}</div>`;
+    }
+  }
+
+  app.innerHTML = `
+  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+  <div class="progress-label">${state.idx+1} / ${total}</div>
+
+  <div class="scorebar">
+    <div class="pill correct">✓ ${state.correct}</div>
+    <div class="pill wrong">✗ ${state.wrong}</div>
+    <div class="pill skip">— ${state.skipped}</div>
+  </div>
+
+  <div class="card q-card">
+    <div class="q-meta">
+      <span class="q-num">Q${state.idx+1}</span>
+      <span class="q-topic">${q.topic}</span>
+    </div>
+    <p class="q-text">${q.q}</p>
+    <div class="opts">${optsHtml}</div>
+    ${feedback}
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-skip" onclick="skipQuestion()" ${state.answered?'disabled':''}>⏭ Skip</button>
+    <button class="btn btn-next" onclick="nextQuestion()" ${state.answered?'':'disabled'}>Next →</button>
+    <button class="btn btn-menu" onclick="goMenu()">🏠</button>
+  </div>
+  `;
+}
+
+function renderResults(){
+  const app = document.getElementById('app');
+  const total = state.pool.length;
+  const pct = total>0 ? Math.round((state.correct/total)*100) : 0;
+
+  let title, sub, encourageEn, encourageKh;
+  if(pct>=80){ title='🏆 Excellent!'; sub='You really know your stuff.'; encourageEn='Outstanding — keep this up!'; encourageKh='ល្អប្រសើរណាស់! បន្តរក្សាកម្រិតនេះ! 🌟'; }
+  else if(pct>=60){ title='👍 Good Job!'; sub='Solid understanding, review a bit more.'; encourageEn='You are doing well — fine-tune the gaps.'; encourageKh='ល្អណាស់! ត្រួតពិនិត្យចំណុចខ្វះបន្តិច! 📘'; }
+  else if(pct>=40){ title='📖 Keep Going!'; sub='Building a foundation. Review and retry.'; encourageEn='Steady progress comes from repetition.'; encourageKh='បន្តប្រឹងប្រែង រៀនម្តងទៀត! 💪'; }
+  else { title='💡 Just Started!'; sub='Review carefully and try again.'; encourageEn='Every expert was once a beginner.'; encourageKh='ការចាប់ផ្តើមគ្រប់គ្រាន់! បន្តរៀន! 🌱'; }
+
+  const circumference = 2*Math.PI*46;
+  const dash = (pct/100)*circumference;
+
+  app.innerHTML = `
+  <div class="card result-card">
+    <div class="score-ring">
+      <svg width="130" height="130">
+        <circle cx="65" cy="65" r="46" fill="none" stroke="#f1e4ec" stroke-width="12"/>
+        <circle cx="65" cy="65" r="46" fill="none" stroke="url(#grad)" stroke-width="12"
+          stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff8fab"/>
+            <stop offset="100%" stop-color="#ffcd6b"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="pct"><b>${pct}%</b><span>SCORE</span></div>
+    </div>
+
+    <div class="result-title">${title}</div>
+    <div class="result-sub">${sub}</div>
+
+    <div class="stat-grid">
+      <div class="stat-box c"><b>${state.correct}</b><span>CORRECT</span></div>
+      <div class="stat-box w"><b>${state.wrong}</b><span>WRONG</span></div>
+      <div class="stat-box s"><b>${state.skipped}</b><span>SKIPPED</span></div>
+      <div class="stat-box t"><b>${total}</b><span>TOTAL</span></div>
+    </div>
+
+    <div class="encourage">
+      ${encourageEn}
+      <span class="kh">${encourageKh}</span>
+    </div>
+
+    <div class="result-btns">
+      <button class="btn btn-skip" onclick="retrySame()">🔁 Retry</button>
+      <button class="btn btn-menu" onclick="goMenu()">🏠 Menu</button>
+    </div>
+  </div>
+  `;
+}
+
+function render(){
+  if(state.screen==='home') renderHome();
+  else if(state.screen==='quiz') renderQuiz();
+  else if(state.screen==='results') renderResults();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+renderPetals();
+render();
+</script>
+</body>
+</html>
